@@ -119,8 +119,86 @@ def run_tool(name, args, store):
     else:
         return 'error'
 
-# Step 2 - parse_action (not yet solved)
-# TODO: implement
+# Step 2 - parse_action
+# def parse_action(text):
+#     """Return the first action in text as a dict of type 'call', 'answer' or 'invalid'."""
+#     call = []
+#     ans = []
+#     i = 0
+#     ans_started = False
+#     call_started = False
+#     text = text.strip()
+#     while(i<len(text)):
+
+#         if(i == 0):
+#             if(text[i:i+6]!='<call>' and text[i:i+8] != '<answer>'):
+#                 return {'type':'invalid'}
+
+#         if(text[i:i+6] == '<call>'):
+#             if(call_started):
+#                 return {'type':'invalid'}
+#             call_started = True
+#             ans_started = False
+#             i+=6
+#         elif(text[i:i+7] == '</call>' and call_started):
+#             call = ''.join(call).strip().split(' ')
+#             if(len(call)>=1 and call!=['']):
+#                 for i in call:
+#                     if(i[0] == '<'):
+#                         return {'type':'invalid'}
+#                 return {'type':'call','name':call[0],'args':call[1:]}
+#             else:
+#                 return {'type':'invalid'}
+            
+#         elif(text[i:i+8] == '<answer>'):
+#             if(ans_started):
+#                 return {'type':'invalid'}
+#             ans_started = True
+#             call_started = False
+#             i+=8
+#         elif(text[i:i+9] == '</answer>' and ans_started):
+            
+#             ans = ''.join(ans).strip().split(' ')
+ 
+#             if(ans!='' and len(ans)==1):
+#                 for i in ans:
+#                     if(i[0] == '<'):
+#                         return {'type':'invalid'}
+#                 return {'type':'answer','value':ans[0]}
+#             else:
+#                 return {'type':'invalid'}
+        
+#         elif(call_started):
+#             call.append(text[i])
+#         elif(ans_started):
+#             ans.append(text[i])
+#         i+=1
+    
+#     return {'type':'invalid'}
+
+
+import re
+
+
+def parse_action(text: str) -> dict:
+    """Return the first action in text as a dict of type 'call', 'answer', or 'invalid'."""
+    s = text.strip()
+
+    call_match = re.match(r"^<call>(.*?)</call>", s, flags=re.DOTALL)
+    if call_match:
+        tokens = call_match.group(1).strip().split()
+        if not tokens or any(tok.startswith("<") for tok in tokens):
+            return {"type": "invalid"}
+        return {"type": "call", "name": tokens[0], "args": tokens[1:]}
+
+    ans_match = re.match(r"^<answer>(.*?)</answer>", s, flags=re.DOTALL)
+    if ans_match:
+        tokens = ans_match.group(1).strip().split()
+        if len(tokens) != 1 or tokens[0].startswith("<"):
+            return {"type": "invalid"}
+        return {"type": "answer", "value": tokens[0]}
+
+    return {"type": "invalid"}
 
 # Step 3 - run_episode (not yet solved)
 # TODO: implement
