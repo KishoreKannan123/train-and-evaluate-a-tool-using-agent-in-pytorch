@@ -200,8 +200,44 @@ def parse_action(text: str) -> dict:
 
     return {"type": "invalid"}
 
-# Step 3 - run_episode (not yet solved)
-# TODO: implement
+# Step 3 - run_episode
+def run_episode(policy, task, store, max_calls=4):
+    """Run one task: let the policy call tools until it answers, then grade the answer."""
+    
+    question = task['question']
+    transcript = "<q> " + question + " </q>"
+    status = 'budget'
+    correct = False
+    answer = None
+    calls = []
+
+    while(len(calls)<=max_calls):
+        llm_output = policy(transcript)
+        action = parse_action(llm_output)
+        if(action['type']!='invalid'):
+            if(action['type'] == 'answer'):
+                status = 'answered'
+                if(action['value'] == str(solve(task["question"], store))):
+                    correct = True
+                answer = action['value']
+                transcript+=f" <answer> {str(answer)} </answer>"
+                break
+                
+            elif(action['type'] == 'call'):
+                if(len(calls) == max_calls):
+                    break
+                name = action['name']
+                args = action['args']
+                result = run_tool(name,args,store)
+                calls.append((name,args,str(result)))
+                transcript+=f' <call> {name} {' '.join(args)} </call> <result> {result} </result>'
+        else:
+            status = 'invalid'
+            break
+  
+
+
+    return {'status':status,'answer':answer,'correct':correct,'transcript':transcript,'calls':calls}
 
 # Step 4 - collect_trajectories (not yet solved)
 # TODO: implement
