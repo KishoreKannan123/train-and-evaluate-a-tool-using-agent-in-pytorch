@@ -253,8 +253,33 @@ def collect_trajectories(tasks, stores, teacher):
     
     return (records,num_dropped)
 
-# Step 5 - encode_trajectory (not yet solved)
-# TODO: implement
+# Step 5 - encode_trajectory
+def encode_trajectory(text, block_size=40):
+    """Token ids and a 0/1 loss mask (1 = written by the model), both padded to block_size."""
+    text = text.split(' ')
+    if(len(text)>block_size):
+        raise ValueError
+    mask = []
+    m = 1
+    for i in range(block_size):
+        if(i>=len(text)):
+            m = 0
+            mask.append(m)
+        else:
+            if(text[i] == '<q>' or text[i] == "<result>"):
+                m = 0
+            mask.append(m)
+            if(text[i] == '</q>' or text[i] == '</result>'):
+                m = 1
+    
+
+    for i in range(len(text),block_size):
+        text.append("<pad>")
+    
+    
+    unk_id = STOI["<unk>"]
+
+    return [STOI.get(token, unk_id) for token in text],mask
 
 # Step 6 - ToolLM (not yet solved)
 # TODO: implement
