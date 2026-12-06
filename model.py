@@ -322,8 +322,26 @@ def sft_loss(logits, ids, mask):
     target_lp = log_probs.gather(2, ids[:, 1:].unsqueeze(-1)).squeeze(-1)      # (B, T-1)
     return -(target_lp * mask[:, 1:]).sum() / mask[:, 1:].sum()
 
-# Step 8 - train_sft (not yet solved)
-# TODO: implement
+# Step 8 - train_sft
+import torch
+
+
+def train_sft(model, ids, mask, steps, batch_size=32, lr=3e-3, generator=None):
+    """AdamW on random batches of trajectories; returns each step's loss as a float."""
+    N = ids.shape[0]
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
+    
+    losses = []
+    for i in range(steps):
+        rows = torch.randint(0, N, (batch_size,), generator=generator)
+
+        loss = sft_loss(model(ids[rows]), ids[rows], mask[rows])
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        losses.append(loss.item())
+        optimizer.step()
+    
+    return losses
 
 # Step 9 - model_policy (not yet solved)
 # TODO: implement
