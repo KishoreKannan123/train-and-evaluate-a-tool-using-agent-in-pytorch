@@ -313,8 +313,14 @@ class ToolLM(nn.Module):
         x = self.head(x)
         return x
 
-# Step 7 - sft_loss (not yet solved)
-# TODO: implement
+# Step 7 - sft_loss
+import torch
+import torch.nn.functional as F
+def sft_loss(logits, ids, mask):
+    # logits: (B, T, vocab_size), ids: (B, T), mask: (B, T)
+    log_probs = F.log_softmax(logits[:, :-1], dim=-1)                          # (B, T-1, V)
+    target_lp = log_probs.gather(2, ids[:, 1:].unsqueeze(-1)).squeeze(-1)      # (B, T-1)
+    return -(target_lp * mask[:, 1:]).sum() / mask[:, 1:].sum()
 
 # Step 8 - train_sft (not yet solved)
 # TODO: implement
