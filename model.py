@@ -383,8 +383,18 @@ def model_policy(model, temperature=1.0, generator=None, max_new_tokens=8):
 
     return policy
 
-# Step 10 - run_trials (not yet solved)
-# TODO: implement
+# Step 10 - run_trials
+def run_trials(policy, tasks, store, n_trials, max_calls=4):
+    """outcomes[i][j] = 1 if task i was solved in trial j; trials run one after another."""
+    outcomes = [[0 for j in range(n_trials)] for i in range(len(tasks))]
+
+    for j in range(n_trials):
+        for i in range(len(tasks)):
+            d = run_episode(policy, tasks[i], store, max_calls)
+            if(d['correct']):
+                outcomes[i][j] = 1
+
+    return outcomes
 
 # Step 11 - pass_k (not yet solved)
 # TODO: implement
