@@ -396,8 +396,37 @@ def run_trials(policy, tasks, store, n_trials, max_calls=4):
 
     return outcomes
 
-# Step 11 - pass_k (not yet solved)
-# TODO: implement
+# Step 11 - pass_k
+from math import comb
+
+
+def pass_k(outcomes, k):
+    """{'pass_at_k': at least one of k trials succeeds, 'pass_hat_k': all k succeed}, averaged over tasks."""
+    
+    
+    if(not outcomes):
+        raise ValueError
+    n = len(outcomes[0])
+    for i in outcomes:
+        if(len(i)!=n):
+            raise ValueError
+    
+    if(not outcomes or k>n or k<1):
+        raise ValueError
+
+    pass_at_k = 0
+    pass_hat_k = 0
+
+
+    for i in range(len(outcomes)):
+        c = sum(outcomes[i])
+        pass_at_k+= 1 - comb(n-c,k)/comb(n,k)
+        pass_hat_k+= comb(c,k)/comb(n,k)
+    
+    pass_at_k = pass_at_k/len(outcomes)
+    pass_hat_k = pass_hat_k/len(outcomes)
+
+    return {'pass_at_k':round(pass_at_k,4),'pass_hat_k':round(pass_hat_k,4)}
 
 # Step 12 - score_with_se (not yet solved)
 # TODO: implement
