@@ -468,8 +468,38 @@ def score_with_se(outcomes):
     
     return {'score':round(score/(len(outcomes)*len(outcomes[0])),4),'se':se,'seed_scores':seed_scores,'seed_std':seed_std}
 
-# Step 13 - compare_checkpoints (not yet solved)
-# TODO: implement
+# Step 13 - compare_checkpoints
+import math
+
+
+def compare_checkpoints(old, new):
+    """{'gap', 'se_paired', 'se_unpaired', 'verdict'} for two outcome matrices on the same tasks."""
+    if(len(old)!=len(new) or len(old)<2 or len(new)<2):
+        raise ValueError
+
+    old_mean = [sum(j for j in i)/len(i) for i in old]
+    new_mean = [sum(j for j in i)/len(i) for i in new]
+
+    d = [new_mean[i]-old_mean[i] for i in range(len(old_mean))]
+
+    gap = sum(d)/len(d)
+
+    sd = math.sqrt(sum((i-gap)**2 for i in d)/(len(d)-1))
+
+    se_paired = sd/math.sqrt(len(d))
+
+    se_old,se_new = score_with_se(old)['se'],score_with_se(new)['se']
+
+    se_unpaired = math.sqrt(se_new**2+se_old**2)
+
+    if(gap>2*se_paired):
+        verdict = 'new is better'
+    elif(gap<-2*se_paired):
+        verdict = 'new is worse'
+    else:
+        verdict=  'cannot tell'
+
+    return {'gap':round(gap,4),'se_paired':round(se_paired,4),'se_unpaired':round(se_unpaired,4),'verdict':verdict}
 
 # Step 14 - contamination_report (not yet solved)
 # TODO: implement
