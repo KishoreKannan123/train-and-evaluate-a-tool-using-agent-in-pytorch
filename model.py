@@ -428,8 +428,45 @@ def pass_k(outcomes, k):
 
     return {'pass_at_k':round(pass_at_k,4),'pass_hat_k':round(pass_hat_k,4)}
 
-# Step 12 - score_with_se (not yet solved)
-# TODO: implement
+# Step 12 - score_with_se
+import math
+
+
+def score_with_se(outcomes):
+    """{'score', 'se' (across tasks), 'seed_scores' (pass@1 per trial), 'seed_std'} for an outcome matrix."""
+
+    score = 0
+    for i in range(len(outcomes)):
+        for j in range(len(outcomes[0])):
+            score+=outcomes[i][j]
+
+    seed_scores = [0 for j in range(len(outcomes[0]))]
+    for j in range(len(outcomes[0])):
+        for i in range(len(outcomes)):
+            seed_scores[j]+=outcomes[i][j]
+        seed_scores[j]/=len(outcomes)
+        seed_scores[j] = round(seed_scores[j],4)
+    
+    if(len(seed_scores) > 1):
+        mean = sum(seed_scores)/len(seed_scores)
+        seed_std = round(math.sqrt(sum([(i-mean)**2 for i in seed_scores])/(len(seed_scores)-1)),4)
+    else:
+        seed_std = None
+
+    if(len(outcomes)>1):
+        pi = [sum([j for j in i])/len(i) for i in outcomes]
+        mean_pi = sum(pi)/len(pi)
+
+        s = math.sqrt(sum([(i-mean_pi)**2 for i in pi])/(len(pi)-1))
+        se = round(s/math.sqrt(len(pi)),4)
+    else:
+        se = None
+    
+    
+
+
+    
+    return {'score':round(score/(len(outcomes)*len(outcomes[0])),4),'se':se,'seed_scores':seed_scores,'seed_std':seed_std}
 
 # Step 13 - compare_checkpoints (not yet solved)
 # TODO: implement
