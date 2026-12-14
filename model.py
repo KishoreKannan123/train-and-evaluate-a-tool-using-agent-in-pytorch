@@ -109,7 +109,7 @@ def run_tool(name, args, store):
             return 'error'
 
         a,op,b = args
-        if(not(a.isdigit()) or not(b.isdigit) or not op in ('+','-','*')):
+        if not (a.isdigit()) or not (b.isdigit) or not op in ('+', '-', '*'):
             return 'error'
         return str(eval(a+op+b))
     elif(name.lower() == 'lookup'):
