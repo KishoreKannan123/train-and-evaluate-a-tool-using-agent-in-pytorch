@@ -501,6 +501,47 @@ def compare_checkpoints(old, new):
 
     return {'gap':round(gap,4),'se_paired':round(se_paired,4),'se_unpaired':round(se_unpaired,4),'verdict':verdict}
 
-# Step 14 - contamination_report (not yet solved)
-# TODO: implement
+# Step 14 - contamination_report
+import math
+
+
+def contamination_report(tasks, outcomes, train_questions):
+    """Score the tasks whose question is in the training data and the held-out tasks separately."""
+    seen = []
+    held_out = []
+    for i in range(len(tasks)):
+        if(' '.join(tasks[i]['question'].lower().split()) in [' '.join(question.lower().split()) for question in train_questions]):
+            seen.append(i)
+        else:
+            held_out.append(i)
+    
+    seen_outcomes = [outcomes[i] for i in seen]
+    held_outcomes = [outcomes[i] for i in held_out]
+
+    if(not seen_outcomes):
+        train_score = None
+        train_se = None
+    else:
+        seen_score_with_se = score_with_se(seen_outcomes)
+        train_score,train_se = seen_score_with_se['score'],seen_score_with_se['se']
+
+    if(not held_outcomes):
+        held_out_score = None
+        held_out_se = None
+    else:
+        held_out_score_with_se = score_with_se(held_outcomes)
+        held_out_score,held_out_se = held_out_score_with_se['score'],held_out_score_with_se['se']
+
+    if(train_score is None or held_out_score is None):
+        gap = None
+    else:
+        gap = round(train_score - held_out_score,4)
+
+    if(train_se is None or held_out_se is None):
+        se_gap = None
+    else:
+        se_gap = round(math.sqrt(train_se**2+held_out_se**2),4)
+
+
+    return {'seen':{'n':len(seen_outcomes),'score':train_score,'se':train_se},'held_out':{'n':len(held_outcomes),'score':held_out_score,'se':held_out_se},'gap':gap,'se_gap':se_gap}
 
